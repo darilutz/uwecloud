@@ -119,6 +119,10 @@ public sealed class MappingRow : INotifyPropertyChanged
         ? "Noch nie"
         : $"{Mapping.LastRunUtc.Value.ToLocalTime():dd.MM.yyyy HH:mm}, {Mapping.LastRunSummary}";
 
+    public bool HasShareInfo => IsShareable && !string.IsNullOrEmpty(Mapping.ShareSummary);
+    /// <summary>Stand vom letzten Öffnen des Freigaben-Fensters; in Nextcloud selbst kann sich inzwischen etwas geändert haben.</summary>
+    public string ShareText => Mapping.ShareSummary ?? "";
+
     public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
 }
 

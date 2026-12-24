@@ -21,10 +21,51 @@ public partial class MainWindow : Window
         InitializeComponent();
         MappingList.ItemsSource = _rows;
         ReloadRows();
-        Opened += async (_, _) => await FirstRunAsync();
+        Opened += async (_, _) =>
+        {
+            await FirstRunAsync();
+            await OfferUpdateAsync();
+        };
         Action<string> showStatus = text => StatusText.Text = text;
         Uploads.StatusChanged += showStatus;
         Closed += (_, _) => Uploads.StatusChanged -= showStatus;
+    }
+
+    /// <summary>Fragt GitHub nach einer neueren Version und bietet an, die laufende exe zu ersetzen.</summary>
+    async Task OfferUpdateAsync()
+    {
+        if (!S.CheckForUpdates || !Updater.CanSelfUpdate || Environment.ProcessPath is not { } exe) return;
+        var update = await Updater.CheckAsync(Updater.CurrentVersion);
+        if (update == null || _busy || Uploads.ClientUploadActive) return;
+        const string yes = "Jetzt aktualisieren";
+        var answer = await MsgBox.Show(this, "Update verfügbar",
+            $"Es gibt eine neue Version von UweCloud.\n\nInstalliert: {update.Current}\nNeu: {update.Latest}\n\n" +
+            "Möchtest du jetzt aktualisieren? UweCloud lädt die neue Version und startet neu.", yes, "Später");
+        if (answer != yes) return;
+        var (ok, _) = await RunBusyTaskAsync("Lade Update…", async (ct, progress) =>
+        {
+            await Updater.DownloadAsync(update, exe + ".new", progress, null, ct);
+            Updater.Swap(exe, exe + ".new");
+            return true;
+        });
+        if (!ok) return;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--after-update") { UseShellExecute = false })?.Dispose();
+        _closeConfirmed = true;
+        Close();
+    }
+
+    bool _closeConfirmed;
+
+    /// <summary>Schließen bei laufendem Upload: erst warnen, dann den selbst gestarteten Nextcloud-Client mit beenden.</summary>
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel || _closeConfirmed || !Uploads.ClientUploadActive) return;
+        e.Cancel = true;
+        if (!await MsgBox.Confirm(this, "Upload läuft noch", Uploads.CloseWarning, "Trotzdem beenden")) return;
+        Uploads.QuitStartedClient();
+        _closeConfirmed = true;
+        Close();
     }
 
     void ReloadRows()
@@ -297,7 +338,15 @@ public partial class MainWindow : Window
             await MsgBox.Info(this, "Nicht angemeldet", "Für Freigaben melde dich bitte zuerst in den Einstellungen bei deiner Nextcloud an.");
             return;
         }
-        await new SharesWindow(_state, row.Mapping).ShowDialog(this);
+        var window = new SharesWindow(_state, row.Mapping);
+        await window.ShowDialog(this);
+        if (!window.Loaded) return;
+        row.Mapping.ShareSummary = window.CurrentSummary;
+        _state.Save();
+        row.Refresh();
+        StatusText.Text = window.ChangeSummary is { } changes
+            ? $"Freigaben für „{row.Name}“ geändert: {changes}. Jetzt: {window.CurrentSummary}."
+            : $"Freigaben für „{row.Name}“ unverändert: {window.CurrentSummary}.";
     }
 
     async void OnConvert(object? sender, RoutedEventArgs e)
@@ -352,6 +401,7 @@ public partial class MainWindow : Window
             return true;
         });
         m.Mode = probe.Mode;
+        m.ShareSummary = null;
         m.PlaintextRemnantsInTrash = !toShareable;
         m.UploadPending = true;
         _state.RecordRun(m, result.Summary());

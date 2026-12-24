@@ -11,15 +11,7 @@
                  Text="Alle Freigaben sind nur lesend. Der nächste Spiegellauf stellt ohnehin den Stand deines Originals her." />
     </StackPanel>
 
-    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-        <Button Content="Im Browser öffnen" Click="OnOpenBrowser" />
-        <Button Content="Schließen" IsCancel="True" Click="OnClose" />
-      </StackPanel>
-      <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
-    </DockPanel>
-
-    <StackPanel x:Name="AddPanel" DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0">
+    <StackPanel x:Name="SearchPanel" DockPanel.Dock="Top" Margin="0,0,0,12">
       <Border BorderThickness="1" BorderBrush="#40808080" CornerRadius="8" Padding="12">
         <StackPanel Spacing="8">
           <TextBlock Text="Personen oder Gruppen hinzufügen" FontWeight="SemiBold" />
@@ -35,6 +27,17 @@
                      Text="Ein Klick auf einen Treffer gibt den Ordner sofort für ihn frei. Danach kannst du gleich den nächsten Namen tippen." />
         </StackPanel>
       </Border>
+    </StackPanel>
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Content="Im Browser öffnen" Click="OnOpenBrowser" />
+        <Button Content="Schließen" IsCancel="True" Click="OnClose" />
+      </StackPanel>
+      <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+    </DockPanel>
+
+    <StackPanel x:Name="AddPanel" DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0">
       <Border BorderThickness="1" BorderBrush="#40808080" CornerRadius="8" Padding="12">
         <StackPanel Spacing="8">
           <TextBlock Text="Öffentlichen Link anlegen" FontWeight="SemiBold" />

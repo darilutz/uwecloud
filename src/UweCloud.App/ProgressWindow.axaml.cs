@@ -22,6 +22,7 @@ public partial class ProgressWindow : Window
         CountText.Text = "";
         Bar.IsVisible = true;
         Bar.IsIndeterminate = true;
+        ActionButton.IsEnabled = true;
     }
 
     public void Report(MirrorProgress p)

@@ -19,6 +19,8 @@ public sealed class FolderMapping
     public bool PlaintextRemnantsInTrash { get; set; }
     /// <summary>Die lokale Kopie wurde geändert, der Upload ist aber noch nicht bestätigt (nur unverschlüsselte Ordner).</summary>
     public bool UploadPending { get; set; }
+    /// <summary>Stand der Freigaben, als das Freigaben-Fenster zuletzt offen war, etwa „2 Personen oder Gruppen“.</summary>
+    public string? ShareSummary { get; set; }
 }
 
 public sealed class AppSettings
@@ -36,6 +38,8 @@ public sealed class AppSettings
     public string LoginName { get; set; } = "";
     /// <summary>Ab so vielen Löschungen in einem Lauf fragt die App extra nach.</summary>
     public int DeleteWarnThreshold { get; set; } = 100;
+    /// <summary>Beim Start bei GitHub nach einer neueren Version fragen.</summary>
+    public bool CheckForUpdates { get; set; } = true;
     /// <summary>Merker "Server|Ordner", für den die Verschlüsselung bestätigt wurde.</summary>
     public string? VerifiedEncryptedFolder { get; set; }
     public List<FolderMapping> Mappings { get; set; } = new();

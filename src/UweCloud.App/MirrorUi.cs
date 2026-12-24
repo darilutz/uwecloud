@@ -112,6 +112,21 @@ public static class Uploads
     static bool _startedClient;
     static int _watches;
 
+    /// <summary>true, solange ein von UweCloud gestarteter Nextcloud-Client noch hochlädt.</summary>
+    public static bool ClientUploadActive => _startedClient && _watches > 0;
+
+    public const string CloseWarning =
+        "Der Nextcloud-Client lädt noch hoch. UweCloud hat ihn gestartet und beendet ihn deshalb mit.\n\n" +
+        "Der Upload bricht dann ab und geht erst weiter, wenn der Nextcloud-Client das nächste Mal läuft.";
+
+    /// <summary>Beendet den Nextcloud-Client, falls UweCloud ihn gestartet hat. Für das Schließen trotz laufendem Upload.</summary>
+    public static void QuitStartedClient()
+    {
+        if (!_startedClient) return;
+        _startedClient = false;
+        NextcloudClient.Quit();
+    }
+
     /// <summary>Meldungen aus dem Hintergrund, etwa „Upload fertig“.</summary>
     public static event Action<string>? StatusChanged;
 
@@ -205,6 +220,8 @@ public static class Uploads
         }
         if (outcome == NextcloudClient.UploadOutcome.Done) onUploaded?.Invoke();
         if (--_watches > 0) return;
+        // Wurde der Client inzwischen beim Schließen von UweCloud mit beendet, ist hier nichts mehr zu tun.
+        if (!_startedClient) return;
         _startedClient = false;
         if (outcome == NextcloudClient.UploadOutcome.Done)
         {
@@ -328,11 +345,25 @@ public sealed class QuickMirror
         {
             // Der Desktop-Client lädt die verschlüsselten Ordner hoch. „Abbrechen“ beendet nur das Warten.
             _window.SetStatus("Nextcloud-Client lädt hoch…", string.Join("\n", lines));
-            var stop = new TaskCompletionSource();
-            void StopWaiting() => stop.TrySetResult();
-            _window.CancelRequested += StopWaiting;
-            await Task.WhenAny(Task.WhenAll(uploads), stop.Task);
-            _window.CancelRequested -= StopWaiting;
+            var all = Task.WhenAll(uploads);
+            while (!all.IsCompleted)
+            {
+                var stop = new TaskCompletionSource();
+                void StopWaiting() => stop.TrySetResult();
+                _window.CancelRequested += StopWaiting;
+                await Task.WhenAny(all, stop.Task);
+                _window.CancelRequested -= StopWaiting;
+                if (all.IsCompleted) break;
+                // Abbrechen während des Uploads: erst warnen, dann den selbst gestarteten Client mit beenden.
+                if (await MsgBox.Confirm(_window, "Upload läuft noch", Uploads.CloseWarning, "Trotzdem beenden"))
+                {
+                    Uploads.QuitStartedClient();
+                    lines.Add("Der Upload wurde abgebrochen, der Nextcloud-Client beendet.");
+                    attention = true;
+                    break;
+                }
+                _window.SetStatus("Nextcloud-Client lädt hoch…", string.Join("\n", lines));
+            }
         }
         _window.ShowResult(attention ? "Mit Hinweisen beendet" : "Fertig gespiegelt", string.Join("\n", lines));
         if (attention) return;

@@ -73,7 +73,7 @@ if (args.Length > 1 && args[1] == "logo")
 
 var settings = new AppSettings { SyncRoot = sync, ServerUrl = "https://cloud.example.org", LoginName = "anna" };
 settings.Mappings.Add(new FolderMapping { Name = "Projekte", SourcePath = src, LastRunUtc = DateTime.UtcNow.AddHours(-3), LastRunSummary = "12 neu, 3 geändert, 1 gelöscht" });
-settings.Mappings.Add(new FolderMapping { Name = "Fotos Familie", SourcePath = @"D:\Bilder\Familie", Mode = FolderMode.Shareable });
+settings.Mappings.Add(new FolderMapping { Name = "Fotos Familie", SourcePath = @"D:\Bilder\Familie", Mode = FolderMode.Shareable, ShareSummary = "2 Personen oder Gruppen, 1 öffentlicher Link" });
 settings.Mappings.Add(new FolderMapping { Name = "Steuer", SourcePath = @"D:\Dokumente\Steuer", PlaintextRemnantsInTrash = true });
 var state = new AppState(new SettingsStore(), settings);
 

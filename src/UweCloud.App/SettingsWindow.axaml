@@ -67,6 +67,8 @@
                  Text="Ein Doppelklick startet UweCloud, spiegelt ohne Vorschau und beendet sich wieder. Nachgefragt wird nur, wenn auffällig viel gelöscht würde oder Dateien in der Cloud verändert wurden." />
     </StackPanel>
 
+    <CheckBox x:Name="UpdateBox" Content="Beim Start nach einer neuen Version von UweCloud suchen (fragt bei GitHub nach)" />
+
     <TextBlock x:Name="ErrorText" Foreground="#D32F2F" TextWrapping="Wrap" IsVisible="False" />
     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
       <Button Classes="accent" Content="Speichern" Click="OnSave" />

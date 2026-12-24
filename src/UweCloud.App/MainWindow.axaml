@@ -48,7 +48,7 @@
                         <TextBlock Text="{Binding ModeText}" Foreground="White" FontSize="12" />
                       </Border>
                     </StackPanel>
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
                       <TextBlock Grid.Row="0" Text="Original" Opacity="0.65" Margin="0,0,16,4" />
                       <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SourcePath}" TextTrimming="CharacterEllipsis"
                                  ToolTip.Tip="{Binding SourcePath}" />
@@ -56,6 +56,9 @@
                       <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CloudPath}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Grid.Row="2" Text="Zuletzt gespiegelt" Opacity="0.65" Margin="0,0,16,0" />
                       <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LastRunText}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Row="3" Text="Freigaben" Opacity="0.65" Margin="0,4,16,0" IsVisible="{Binding HasShareInfo}" />
+                      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ShareText}" Margin="0,4,0,0" IsVisible="{Binding HasShareInfo}"
+                                 TextTrimming="CharacterEllipsis" />
                     </Grid>
                     <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasRemnants}">
                       <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420"

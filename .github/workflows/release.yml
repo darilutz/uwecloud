@@ -1,0 +1,33 @@
+# Ein Tag wie v1.2.0 baut die Einzel-exe und hängt sie an ein Release.
+# UweCloud fragt beim Start das neueste Release ab und bietet das Update an.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Tests
+        run: dotnet test tests/UweCloud.Tests -c Release
+      - name: Einzel-exe bauen
+        shell: bash
+        run: >
+          dotnet publish src/UweCloud.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          -p:Version=${GITHUB_REF_NAME#v} -o publish
+      - name: Release anlegen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" publish/UweCloud.exe --title "UweCloud ${GITHUB_REF_NAME#v}" --generate-notes

@@ -21,7 +21,10 @@
       "label": "publish",
       "command": "dotnet",
       "type": "process",
-      "args": ["publish", "${workspaceFolder}/src/UweCloud.App/UweCloud.App.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "false", "-o", "${workspaceFolder}/publish"],
+      // Eine einzelne UweCloud.exe, die .NET schon enthält und ohne Installation läuft.
+      "args": ["publish", "${workspaceFolder}/src/UweCloud.App/UweCloud.App.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true",
+               "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:EnableCompressionInSingleFile=true",
+               "-p:DebugType=none", "-o", "${workspaceFolder}/publish"],
       "problemMatcher": "$msCompile"
     }
   ]

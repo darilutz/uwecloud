@@ -91,13 +91,44 @@ public partial class SharesWindow : Window
     {
         List<Share>? shares = null;
         var ok = await CallAsync("Lade Freigaben…", async api => shares = await api.ListSharesAsync(_cloudPath));
-        AddPanel.IsEnabled = ok;
+        AddPanel.IsEnabled = SearchPanel.IsEnabled = ok;
+        if (ok) Loaded = true;
         _shares = shares ?? new List<Share>();
         ShareList.ItemsSource = shares?.Select(s => new ShareRow(s)).ToList();
         EmptyText.IsVisible = ok && shares!.Count == 0;
     }
 
     // ----- Personen und Gruppen: Suche beim Tippen, ein Klick auf einen Treffer gibt frei -----
+
+    int _added, _removed;
+
+    /// <summary>true, sobald die Freigaben einmal vom Server gelesen wurden.</summary>
+    public new bool Loaded { get; private set; }
+
+    /// <summary>Was in diesem Fenster geändert wurde, als Satz für die Statuszeile; null, wenn nichts.</summary>
+    public string? ChangeSummary
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (_added > 0) parts.Add($"{_added} hinzugefügt");
+            if (_removed > 0) parts.Add($"{_removed} entfernt");
+            return parts.Count == 0 ? null : string.Join(", ", parts);
+        }
+    }
+
+    /// <summary>Aktueller Stand, etwa „2 Personen oder Gruppen, 1 öffentlicher Link“.</summary>
+    public string CurrentSummary
+    {
+        get
+        {
+            int links = _shares.Count(s => s.ShareType == ShareTypes.PublicLink), others = _shares.Count - links;
+            var parts = new List<string>();
+            if (others > 0) parts.Add(others == 1 ? "1 Person oder Gruppe" : $"{others} Personen oder Gruppen");
+            if (links > 0) parts.Add(links == 1 ? "1 öffentlicher Link" : $"{links} öffentliche Links");
+            return parts.Count == 0 ? "mit niemandem geteilt" : string.Join(", ", parts);
+        }
+    }
 
     CancellationTokenSource? _searchCts;
     List<Share> _shares = new();
@@ -174,6 +205,7 @@ public partial class SharesWindow : Window
     {
         if (!await CallAsync("Lege Freigabe an…",
                 api => api.CreateShareAsync(_cloudPath, row.Sharee.ShareType, row.Sharee.ShareWith))) return;
+        _added++;
         SearchBox.Text = "";
         await ReloadAsync();
         if (StatusText.Text == "") StatusText.Text = $"Freigegeben für {row.Sharee.Label} (nur lesen).";
@@ -195,6 +227,7 @@ public partial class SharesWindow : Window
         Share? created = null;
         if (!await CallAsync("Lege Link an…",
                 async api => created = await api.CreateShareAsync(_cloudPath, ShareTypes.PublicLink, null, password, expiry))) return;
+        _added++;
         PasswordBox.Text = "";
         ExpiryPicker.SelectedDate = null;
         await ReloadAsync();
@@ -216,7 +249,9 @@ public partial class SharesWindow : Window
     {
         if ((sender as Control)?.DataContext is not ShareRow row) return;
         if (!await MsgBox.Confirm(this, "Freigabe entfernen", $"„{row.Title}“ entfernen?", "Entfernen")) return;
-        if (await CallAsync("Entferne Freigabe…", api => api.DeleteShareAsync(row.Share.Id))) await ReloadAsync();
+        if (!await CallAsync("Entferne Freigabe…", api => api.DeleteShareAsync(row.Share.Id))) return;
+        _removed++;
+        await ReloadAsync();
     }
 
     async void OnOpenBrowser(object? sender, RoutedEventArgs e)

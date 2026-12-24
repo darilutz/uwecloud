@@ -22,6 +22,8 @@ public partial class SettingsWindow : Window
         ServerBox.Text = s.ServerUrl;
         ThresholdBox.Value = s.DeleteWarnThreshold;
         PlainRootBox.Text = s.PlainRoot;
+        UpdateBox.IsChecked = s.CheckForUpdates;
+        Title = $"Einstellungen (UweCloud {Updater.CurrentVersion})";
         PlainRootBox.Watermark = AppSettings.DefaultPlainRoot(s.SyncRoot);
         SyncRootBox.TextChanged += (_, _) => PlainRootBox.Watermark = AppSettings.DefaultPlainRoot((SyncRootBox.Text ?? "").Trim());
         _shortcutTargets = s.Mappings.Select(m => (Label: $"Nur „{m.Name}“", File: $"UweCloud – {m.Name} spiegeln", Target: m.Id.ToString()))
@@ -236,6 +238,7 @@ public partial class SettingsWindow : Window
         s.EncryptedFolderName = encrypted;
         s.ServerUrl = server;
         s.DeleteWarnThreshold = (int)(ThresholdBox.Value ?? 100);
+        s.CheckForUpdates = UpdateBox.IsChecked == true;
         _state.Save();
         Close();
     }
