@@ -1,0 +1,43 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Eigene Testdaten in .devdata, damit die echten Einstellungen unberührt bleiben.
+      "name": "UweCloud (Testdaten)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/UweCloud.App/bin/Debug/net9.0/UweCloud.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "env": { "UWECLOUD_DATA_DIR": "${workspaceFolder}/.devdata" },
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      // Sofort-Spiegeln wie über eine Verknüpfung, mit den Testdaten.
+      "name": "UweCloud: Sofort-Spiegeln (Testdaten)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/UweCloud.App/bin/Debug/net9.0/UweCloud.dll",
+      "args": ["--mirror", "all"],
+      "cwd": "${workspaceFolder}",
+      "env": { "UWECLOUD_DATA_DIR": "${workspaceFolder}/.devdata" },
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      // Arbeitet mit den echten Einstellungen unter %APPDATA%\UweCloud.
+      "name": "UweCloud (echte Einstellungen)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/UweCloud.App/bin/Debug/net9.0/UweCloud.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    }
+  ]
+}

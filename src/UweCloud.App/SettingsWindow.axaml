@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UweCloud.App.SettingsWindow"
+        Title="Einstellungen" Width="760" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="20" Spacing="16">
+    <StackPanel Spacing="4">
+      <TextBlock Text="Nextcloud-Ordner auf diesem Rechner" FontWeight="SemiBold" />
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Vom Client übernehmen" Margin="8,0,0,0" Click="OnDetect" />
+        <Button DockPanel.Dock="Right" Content="Auswählen…" Margin="8,0,0,0" Click="OnBrowse" />
+        <TextBox x:Name="SyncRootBox" />
+      </DockPanel>
+      <TextBlock Opacity="0.7" TextWrapping="Wrap"
+                 Text="Der Ordner, den dein Nextcloud-Client mit dem Server abgleicht. Verschlüsselte Ordner kopiert UweCloud dort hinein, den Upload macht der Client." />
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="Name des verschlüsselten Ordners im Nextcloud-Ordner" FontWeight="SemiBold" />
+      <TextBox x:Name="EncryptedBox" Width="260" HorizontalAlignment="Left" />
+      <TextBlock Opacity="0.7" TextWrapping="Wrap"
+                 Text="Diesen Ordner musst du einmalig im Nextcloud-Client anlegen und dort Ende-zu-Ende-verschlüsseln. Alle verschlüsselten Zuordnungen landen darin." />
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="Ordner für unverschlüsselte Kopien auf diesem Rechner" FontWeight="SemiBold" />
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Auswählen…" Margin="8,0,0,0" Click="OnBrowsePlain" />
+        <TextBox x:Name="PlainRootBox" />
+      </DockPanel>
+      <TextBlock Opacity="0.7" TextWrapping="Wrap"
+                 Text="Freigebbare Ordner kopiert UweCloud hierhin und lädt sie selbst hoch, ohne den Nextcloud-Client zu starten. Der Ordner muss außerhalb des Nextcloud-Ordners liegen. Leer lassen für die Vorgabe daneben." />
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="Anmeldung bei deiner Nextcloud" FontWeight="SemiBold" />
+      <TextBlock Opacity="0.7" TextWrapping="Wrap"
+                 Text="Nötig für freigebbare Ordner (Upload und Freigaben) und um die Verschlüsselung zu prüfen. Verschlüsselte Ordner werden auch ohne Anmeldung gespiegelt." />
+      <TextBox x:Name="ServerBox" Watermark="https://cloud.example.org" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="LoginButton" Content="Im Browser anmelden" Click="OnLogin" />
+        <Button x:Name="LogoutButton" Content="Abmelden" Click="OnLogout" />
+        <Button x:Name="CopyLinkButton" Content="Link kopieren" IsVisible="False" Click="OnCopyLoginLink" />
+        <TextBlock x:Name="LoginText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="Schutz vor versehentlichem Löschen" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="Extra nachfragen, wenn ein Lauf mindestens" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="ThresholdBox" Minimum="1" Maximum="1000000" Increment="10" FormatString="0" Width="130" />
+        <TextBlock Text="Dateien in der Cloud löschen würde" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Opacity="0.7" TextWrapping="Wrap"
+                 Text="Was im Original fehlt, wird beim Spiegeln auch in der Cloud gelöscht. Die Rückfrage fängt Fälle ab, in denen ein Ordner versehentlich verschoben wurde oder ein Laufwerk fehlt." />
+    </StackPanel>
+
+    <StackPanel x:Name="ShortcutPanel" Spacing="4">
+      <TextBlock Text="Desktop-Verknüpfung zum Sofort-Spiegeln" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <ComboBox x:Name="ShortcutBox" MinWidth="260" />
+        <Button Content="Auf dem Desktop anlegen" Click="OnShortcut" />
+        <TextBlock x:Name="ShortcutText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+      </StackPanel>
+      <TextBlock Opacity="0.7" TextWrapping="Wrap"
+                 Text="Ein Doppelklick startet UweCloud, spiegelt ohne Vorschau und beendet sich wieder. Nachgefragt wird nur, wenn auffällig viel gelöscht würde oder Dateien in der Cloud verändert wurden." />
+    </StackPanel>
+
+    <TextBlock x:Name="ErrorText" Foreground="#D32F2F" TextWrapping="Wrap" IsVisible="False" />
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Classes="accent" Content="Speichern" Click="OnSave" />
+      <Button Content="Abbrechen" IsCancel="True" Click="OnCancel" />
+    </StackPanel>
+  </StackPanel>
+</Window>

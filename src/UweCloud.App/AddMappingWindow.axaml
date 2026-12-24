@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UweCloud.App.AddMappingWindow"
+        Title="Ordner hinzufügen" Width="680" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="20" Spacing="14">
+    <StackPanel Spacing="4">
+      <TextBlock Text="Original auf diesem Rechner" FontWeight="SemiBold" />
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Auswählen…" Margin="8,0,0,0" Click="OnBrowse" />
+        <TextBox x:Name="SourceBox" Watermark="z. B. D:\Projekte" />
+      </DockPanel>
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Text="Name des Ordners in der Cloud" FontWeight="SemiBold" />
+      <TextBox x:Name="NameBox" />
+    </StackPanel>
+    <StackPanel Spacing="6">
+      <TextBlock Text="Wie soll der Ordner in der Cloud liegen?" FontWeight="SemiBold" />
+      <RadioButton x:Name="EncryptedRadio" GroupName="Mode" IsChecked="True"
+                   Content="Ende-zu-Ende-verschlüsselt: nur du kannst ihn lesen, Freigaben sind nicht möglich" />
+      <RadioButton x:Name="ShareableRadio" GroupName="Mode"
+                   Content="Unverschlüsselt: du kannst ihn für andere freigeben, der Server kann mitlesen" />
+      <TextBlock Opacity="0.7" TextWrapping="Wrap" Text="Das lässt sich später in der Hauptansicht jederzeit umstellen." />
+    </StackPanel>
+    <TextBlock x:Name="TargetText" Opacity="0.75" TextWrapping="Wrap" />
+    <TextBlock x:Name="ErrorText" Foreground="#D32F2F" TextWrapping="Wrap" IsVisible="False" />
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Classes="accent" Content="Hinzufügen" IsDefault="True" Click="OnOk" />
+      <Button Content="Abbrechen" IsCancel="True" Click="OnCancel" />
+    </StackPanel>
+  </StackPanel>
+</Window>

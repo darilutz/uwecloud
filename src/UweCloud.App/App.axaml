@@ -1,0 +1,14 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UweCloud.App.App"
+             RequestedThemeVariant="Default">
+  <Application.Styles>
+    <!-- Akzentfarbe aus dem Logo statt des Standard-Blaus. -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#2F45B5" />
+        <ColorPaletteResources x:Key="Dark" Accent="#6C86F7" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+  </Application.Styles>
+</Application>

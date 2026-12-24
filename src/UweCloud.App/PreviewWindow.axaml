@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:UweCloud.App"
+        x:Class="UweCloud.App.PreviewWindow"
+        Title="Vorschau" Width="760" Height="560" MinWidth="520" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="18">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,12">
+      <TextBlock x:Name="HeaderText" FontSize="18" FontWeight="SemiBold" />
+      <TextBlock x:Name="SummaryText" TextWrapping="Wrap" />
+      <Border x:Name="ForeignBanner" IsVisible="False" Background="#33E0A000" CornerRadius="6" Padding="10,8">
+        <TextBlock x:Name="ForeignText" TextWrapping="Wrap" />
+      </Border>
+      <TextBlock x:Name="NotesText" IsVisible="False" TextWrapping="Wrap" Opacity="0.8" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button Classes="accent" Content="Jetzt in die Cloud spiegeln" Click="OnRun" />
+      <Button Content="Abbrechen" IsCancel="True" Click="OnCancel" />
+    </StackPanel>
+    <TextBlock x:Name="TruncatedText" DockPanel.Dock="Bottom" IsVisible="False" Opacity="0.7" Margin="0,6,0,0" />
+    <ListBox x:Name="ActionList">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="local:PreviewRow">
+          <Grid ColumnDefinitions="90,*,Auto">
+            <TextBlock Text="{Binding Kind}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2" Text="{Binding Note}" Opacity="0.75" Margin="12,0,0,0" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

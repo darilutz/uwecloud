@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:UweCloud.App"
+        x:Class="UweCloud.App.MainWindow"
+        Title="UweCloud" Width="940" Height="640" MinWidth="740" MinHeight="400"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="20,14" BorderThickness="0,0,0,1" BorderBrush="#33808080">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="AddButton" Content="Ordner hinzufügen…" Click="OnAdd"
+                  ToolTip.Tip="Einen lokalen Ordner auswählen, der in die Cloud gespiegelt werden soll" />
+          <Button x:Name="MirrorAllButton" Classes="accent" Content="Alle jetzt in die Cloud spiegeln…" Click="OnMirrorAll"
+                  ToolTip.Tip="Nur Upload: Die Cloud wird an deine Originale angeglichen, deine Originale werden nie verändert. Vorher siehst du eine Zusammenfassung." />
+          <Button x:Name="SettingsButton" Content="Einstellungen" Click="OnSettings"
+                  ToolTip.Tip="Nextcloud-Ordner, Anmeldung und Sicherheitsabfragen" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <local:LogoView Width="36" Height="36" />
+          <TextBlock Text="UweCloud" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Padding="20,10" BorderThickness="0,1,0,0" BorderBrush="#33808080">
+      <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.8"
+                 Text="Bereit. Gespiegelt wird nur auf Knopfdruck und nur in Richtung Cloud." />
+    </Border>
+
+    <Grid>
+      <StackPanel x:Name="EmptyText" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+        <local:LogoView Width="150" Height="150" Opacity="0.6" />
+        <TextBlock TextAlignment="Center" TextWrapping="Wrap" MaxWidth="440"
+                   Text="Noch ist kein Ordner zugeordnet. Wähle einen lokalen Ordner und lege fest, wo er in der Cloud liegen soll." />
+        <Button Classes="accent" Content="Ersten Ordner hinzufügen…" HorizontalAlignment="Center" Click="OnAdd" />
+      </StackPanel>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="MappingList" Margin="20,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local:MappingRow">
+              <!-- Zeilen mit Trennlinie statt Karten: Name und Zustand links, die Aktionen rechts. -->
+              <Border Padding="0,18" BorderThickness="0,0,0,1" BorderBrush="#33808080">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Border Background="{Binding BadgeBrush}" CornerRadius="3" Padding="7,2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ModeText}" Foreground="White" FontSize="12" />
+                      </Border>
+                    </StackPanel>
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                      <TextBlock Grid.Row="0" Text="Original" Opacity="0.65" Margin="0,0,16,4" />
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SourcePath}" TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding SourcePath}" />
+                      <TextBlock Grid.Row="1" Text="In der Cloud" Opacity="0.65" Margin="0,0,16,4" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CloudPath}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Row="2" Text="Zuletzt gespiegelt" Opacity="0.65" Margin="0,0,16,0" />
+                      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LastRunText}" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasRemnants}">
+                      <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
+                                 Text="Im Papierkorb des Servers können noch unverschlüsselte Kopien dieses Ordners liegen." />
+                      <Button Content="Reste jetzt löschen…" Click="OnPurge" />
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="6" Margin="20,0,0,0" VerticalAlignment="Top" Width="250">
+                    <Button Classes="accent" Content="Jetzt in die Cloud spiegeln…" Click="OnMirror"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            ToolTip.Tip="Nur Upload: Die Cloud wird an dein Original angeglichen, dein Original wird nie verändert. Vorher siehst du, was hochgeladen und was in der Cloud gelöscht würde." />
+                    <Button Content="Freigaben verwalten…" IsVisible="{Binding IsShareable}" Click="OnShares"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            ToolTip.Tip="Festlegen, wer diesen Ordner lesen darf: Personen, Gruppen, öffentlicher Link" />
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            ToolTip.Tip="Verschlüsselung umstellen, Zuordnung entfernen">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Weitere Aktionen" VerticalAlignment="Center" />
+                        <Path Data="M 0,0 L 4.5,4.5 L 9,0" StrokeThickness="1.6" VerticalAlignment="Center" Margin="0,2,0,0"
+                              Stroke="{Binding $parent[Button].Foreground}" />
+                      </StackPanel>
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                          <MenuItem Header="{Binding ConvertText}" Click="OnConvert" ToolTip.Tip="{Binding ConvertTip}" />
+                          <MenuItem Header="-" />
+                          <MenuItem Header="Zuordnung entfernen…" Click="OnRemove" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

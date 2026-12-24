@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:UweCloud.App"
+        x:Class="UweCloud.App.SharesWindow"
+        Title="Freigaben" Width="720" Height="660" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="18">
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+      <TextBlock x:Name="HeaderText" FontSize="18" FontWeight="SemiBold" />
+      <TextBlock Opacity="0.75" TextWrapping="Wrap"
+                 Text="Alle Freigaben sind nur lesend. Der nächste Spiegellauf stellt ohnehin den Stand deines Originals her." />
+    </StackPanel>
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Content="Im Browser öffnen" Click="OnOpenBrowser" />
+        <Button Content="Schließen" IsCancel="True" Click="OnClose" />
+      </StackPanel>
+      <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+    </DockPanel>
+
+    <StackPanel x:Name="AddPanel" DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0">
+      <Border BorderThickness="1" BorderBrush="#40808080" CornerRadius="8" Padding="12">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Personen oder Gruppen hinzufügen" FontWeight="SemiBold" />
+          <TextBox x:Name="SearchBox" Watermark="Namen tippen, Treffer anklicken" TextChanged="OnSearchChanged" KeyDown="OnSearchKey" />
+          <ListBox x:Name="ResultList" MaxHeight="132" IsVisible="False" Tapped="OnResultTapped" KeyDown="OnResultKey">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:ShareeRow">
+                <TextBlock Text="{Binding Text}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock x:Name="SearchHint" Opacity="0.7" TextWrapping="Wrap"
+                     Text="Ein Klick auf einen Treffer gibt den Ordner sofort für ihn frei. Danach kannst du gleich den nächsten Namen tippen." />
+        </StackPanel>
+      </Border>
+      <Border BorderThickness="1" BorderBrush="#40808080" CornerRadius="8" Padding="12">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Öffentlichen Link anlegen" FontWeight="SemiBold" />
+          <WrapPanel>
+            <TextBox x:Name="PasswordBox" Width="220" PasswordChar="•" Watermark="Passwort (empfohlen)" Margin="0,0,8,4" />
+            <CalendarDatePicker x:Name="ExpiryPicker" Width="180" Watermark="Ablaufdatum" Margin="0,0,8,4" />
+            <Button Content="Link anlegen" Margin="0,0,0,4" Click="OnAddLink" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <Grid>
+      <TextBlock x:Name="EmptyText" Text="Dieser Ordner ist mit niemandem geteilt." Opacity="0.7"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" />
+      <ScrollViewer>
+        <ItemsControl x:Name="ShareList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local:ShareRow">
+              <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="6" BorderThickness="1" BorderBrush="#40808080">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="Link kopieren" IsVisible="{Binding HasUrl}" Click="OnCopyLink" />
+                    <Button Content="Entfernen" Click="OnDeleteShare" />
+                  </StackPanel>
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:UweCloud.App"
+        x:Class="UweCloud.App.ProgressWindow"
+        Title="UweCloud" Width="540" Height="260" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid ClipToBounds="True">
+    <local:LogoView Width="330" Height="330" Opacity="0.14" IsHitTestVisible="False"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-70,-30" />
+    <DockPanel Margin="22">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10">
+        <local:LogoView Width="36" Height="36" />
+        <TextBlock x:Name="TitleText" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" MaxWidth="440" />
+      </StackPanel>
+      <DockPanel DockPanel.Dock="Bottom">
+        <Button x:Name="ActionButton" DockPanel.Dock="Right" Content="Abbrechen" MinWidth="100"
+                HorizontalContentAlignment="Center" Click="OnAction" />
+        <TextBlock x:Name="CountText" VerticalAlignment="Center" Opacity="0.7" />
+      </DockPanel>
+      <StackPanel VerticalAlignment="Center" Spacing="8">
+        <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+          <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        </ScrollViewer>
+        <TextBlock x:Name="PathText" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+        <ProgressBar x:Name="Bar" Height="8" IsIndeterminate="True" />
+      </StackPanel>
+    </DockPanel>
+  </Grid>
+</Window>
